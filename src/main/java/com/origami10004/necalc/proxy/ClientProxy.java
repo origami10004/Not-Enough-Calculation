@@ -1,5 +1,7 @@
 package com.origami10004.necalc.proxy;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -11,6 +13,7 @@ import com.origami10004.necalc.data.CalculatorState;
 import com.origami10004.necalc.data.RecipeState;
 import com.origami10004.necalc.gui.GuiCommon;
 import com.origami10004.necalc.data.MachineState;
+import com.origami10004.necalc.data.ingredient.Ingredients;
 import com.origami10004.necalc.compat.mekanism.MekanismCompat;
 import com.origami10004.necalc.compat.thaumcraft.ThaumcraftCompat;
 
@@ -24,6 +27,8 @@ public class ClientProxy extends CommonProxy {
 
 		KeyBindings.registerKeyBindings();
 		MinecraftForge.EVENT_BUS.register(new KeyInputHandler());
+		((IReloadableResourceManager) Minecraft.getMinecraft().getResourceManager())
+				.registerReloadListener(resourceManager -> Ingredients.invalidateTextCaches());
 	}
 
 	@Override

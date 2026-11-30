@@ -43,11 +43,11 @@ public class GasIngredient extends Ingredients {
 		this(gasStack, gasStack.amount);
 	}
 
-	public String getDisplayName() {
+	protected String buildDisplayName() {
 		return gas.getLocalizedName();
 	}
 
-	public List<String> getTooltip(Minecraft mc) {
+	protected List<String> buildTooltip(Minecraft mc) {
 		List<String> tooltip = new ArrayList<>();
 		return tooltip;
 	}

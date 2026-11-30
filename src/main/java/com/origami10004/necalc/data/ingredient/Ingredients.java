@@ -12,12 +12,12 @@ import java.util.ArrayList;
 public abstract class Ingredients {
 	public static final Ingredients EMPTY = new Ingredients(0.0) {
 		@Override
-		public String getDisplayName() {
+		protected String buildDisplayName() {
 			return "";
 		}
 
 		@Override
-		public List<String> getTooltip(Minecraft mc) {
+		protected List<String> buildTooltip(Minecraft mc) {
 			return new ArrayList<>();
 		}
 
@@ -74,6 +74,52 @@ public abstract class Ingredients {
 
 
 	private double value;
+	private static long textCacheVersion;
+	private long cachedTextVersion = -1;
+	private String cachedDisplayName;
+	private List<String> cachedTooltip;
+	private boolean cachedAdvancedTooltips;
+
+	// Called after resource reloads, including language and resource pack changes.
+	public static void invalidateTextCaches() {
+		textCacheVersion++;
+	}
+
+	private void checkTextCacheVersion() {
+		if (cachedTextVersion != textCacheVersion) {
+			cachedDisplayName = null;
+			cachedTooltip = null;
+			cachedTextVersion = textCacheVersion;
+		}
+	}
+
+	public final String getDisplayName() {
+		checkTextCacheVersion();
+		if (cachedDisplayName == null) {
+			cachedDisplayName = buildDisplayName();
+		}
+		return cachedDisplayName;
+	}
+
+	public final List<String> getTooltip(Minecraft mc) {
+		checkTextCacheVersion();
+		boolean advanced = mc.gameSettings.advancedItemTooltips;
+		if (cachedTooltip == null || cachedAdvancedTooltips != advanced) {
+			cachedTooltip = new ArrayList<>(buildTooltip(mc));
+			cachedAdvancedTooltips = advanced;
+		}
+		// Callers may append contextual information without modifying the cache.
+		return new ArrayList<>(cachedTooltip);
+	}
+
+	public final String getSearchableText() {
+		StringBuilder sb = new StringBuilder();
+		sb.append(getDisplayName());
+		for (String line : getTooltip(Minecraft.getMinecraft())) {
+			sb.append(' ').append(line);
+		}
+		return sb.toString().toLowerCase();
+	}
 
 	protected Ingredients(double value) {
 		this.value = value;
@@ -133,8 +179,8 @@ public abstract class Ingredients {
 	}
 
 	public abstract void render(GuiCommon parent, int x, int y);
-	public abstract String getDisplayName();
-	public abstract List<String> getTooltip(Minecraft mc);
+	protected abstract String buildDisplayName();
+	protected abstract List<String> buildTooltip(Minecraft mc);
 	public abstract String formatValue(double value);
 	public abstract String serialize();
 	public abstract Ingredients copy();

@@ -65,27 +65,17 @@ public class ItemIngredient extends Ingredients {
 	}
 
 	@Override
-	public String getDisplayName() {
+	protected String buildDisplayName() {
 		return getStack().getDisplayName();
 	}
 
 	@Override
-	public List<String> getTooltip(Minecraft mc) {
-		List<String> tooltip = getStack().getTooltip(
+	protected List<String> buildTooltip(Minecraft mc) {
+		return getStack().getTooltip(
 				mc.player,
 				mc.gameSettings.advancedItemTooltips
 						? ITooltipFlag.TooltipFlags.ADVANCED
 						: ITooltipFlag.TooltipFlags.NORMAL);
-		String modId = getStack().getItem().getCreatorModId(getStack());
-
-		// if (modId != null && !modId.isEmpty()) {
-		// 	ModContainer modContainer = Loader.instance().getIndexedModList().get(modId);
-		// 	if (modContainer != null) {
-		// 		tooltip.add(TextFormatting.BLUE.toString() + TextFormatting.ITALIC + modContainer.getName());
-		// 	}
-		// }
-		
-		return tooltip;
 	}
 
 	@Override

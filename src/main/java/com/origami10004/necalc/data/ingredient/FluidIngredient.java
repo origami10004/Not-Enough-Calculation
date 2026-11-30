@@ -59,12 +59,12 @@ public class FluidIngredient extends Ingredients {
 	}
 	
 	@Override
-	public String getDisplayName() {
+	protected String buildDisplayName() {
 		return getStack().getLocalizedName();
 	}
 
 	@Override
-	public List<String> getTooltip(Minecraft mc) {
+	protected List<String> buildTooltip(Minecraft mc) {
 		List<String> tooltip = new ArrayList<>();
 		tooltip.add(getDisplayName());
 		// if (getValue() > 0) {

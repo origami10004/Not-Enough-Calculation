@@ -26,7 +26,7 @@ public class MachineState {
 		}
 		LinkedHashMap<Ingredients, Integer> filtered = new LinkedHashMap<>();
 		machineSpeed.forEach((machine, speed) -> {
-			if (machine.getDisplayName().toLowerCase(Locale.ROOT).contains(search)) {
+			if (machine.getSearchableText().contains(search)) {
 				filtered.put(machine, speed);
 			}
 		});

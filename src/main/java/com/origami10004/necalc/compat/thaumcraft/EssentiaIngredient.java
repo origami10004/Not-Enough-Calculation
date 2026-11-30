@@ -30,11 +30,11 @@ public class EssentiaIngredient extends Ingredients {
 		this(aspect, 0.0);
 	}
 
-	public String getDisplayName() {
+	protected String buildDisplayName() {
 		return essentia.getName();
 	}
 
-	public List<String> getTooltip(Minecraft mc) {
+	protected List<String> buildTooltip(Minecraft mc) {
 		List<String> tooltip = new ArrayList<>();
 		return tooltip;
 	}
