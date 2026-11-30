@@ -570,6 +570,7 @@ public class GuiProductionCalc extends GuiCommon {
 			} else if (mouseButton == 2) {
 				// middle click: open rate editor
 				if (!CalculatorState.getTargetSlot(targetSlot).isEmpty()) {
+					this.draggingTargetScroll = false;
 					int slotScreenX = this.gx + INDENT_L + 4 + (targetSlot % SLOTS_PER_ROW) * SLOT_SIZE;
 					int slotScreenY = this.targetGridY + (targetSlot / SLOTS_PER_ROW - this.targetScrollRow) * SLOT_SIZE;
 					editOverlay.openSlot(targetSlot, slotScreenX, slotScreenY);
@@ -702,7 +703,7 @@ public class GuiProductionCalc extends GuiCommon {
 		}
 
 		// target scroll
-		if (mouseX >= this.gx + 158 && mouseX < this.gx + 172 && mouseY >= this.gy + TAB_H + 35 && mouseY < this.gy + TAB_H + 71) {
+		if (mouseX >= this.gx + 158 && mouseX < this.gx + 172 && mouseY >= this.gy + TAB_H + 35 && mouseY < this.gy + TAB_H + 71 && !editOverlay.isOpen()) {
 			if (mouseButton == 0) {
 				this.draggingTargetScroll = true;
 				this.targetScrollPercent = updateScroll(mouseY, this.gy + TAB_H + 35, 36);

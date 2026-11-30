@@ -2,6 +2,7 @@
 
 ### Added
 - Hiding flowchart nodes
+- Machine manager search
 
 
 ### Fixed

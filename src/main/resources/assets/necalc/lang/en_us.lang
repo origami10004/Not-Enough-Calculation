@@ -55,6 +55,7 @@ necalc.gui.recipe_manager=Encoded Recipes
 necalc.gui.machine_manager=Machine manager
 necalc.gui.machine_speed=Machine speed: %d
 necalc.gui.machine_help=Use this menu to edit machine speeds for all recipes using the machine
+necalc.gui.search=Search
 
 # Flowchart gui
 necalc.gui.flowchart=Flowchart view

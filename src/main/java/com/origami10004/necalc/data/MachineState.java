@@ -2,6 +2,7 @@ package com.origami10004.necalc.data;
 
 import java.util.LinkedHashMap;
 import java.util.HashMap;
+import java.util.Locale;
 
 import com.origami10004.necalc.data.ingredient.Ingredients;
 
@@ -16,6 +17,20 @@ public class MachineState {
 
 	public static LinkedHashMap<Ingredients, Integer> getMachineSpeeds() {
 		return machineSpeed;
+	}
+
+	public static LinkedHashMap<Ingredients, Integer> getFilteredMachineSpeeds(String filter) {
+		String search = filter.trim().toLowerCase(Locale.ROOT);
+		if (search.isEmpty()) {
+			return getMachineSpeeds();
+		}
+		LinkedHashMap<Ingredients, Integer> filtered = new LinkedHashMap<>();
+		machineSpeed.forEach((machine, speed) -> {
+			if (machine.getDisplayName().toLowerCase(Locale.ROOT).contains(search)) {
+				filtered.put(machine, speed);
+			}
+		});
+		return filtered;
 	}
 
 	public static void addMachine(Ingredients machine) {

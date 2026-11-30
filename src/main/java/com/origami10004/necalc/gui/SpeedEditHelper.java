@@ -30,17 +30,12 @@ public class SpeedEditHelper {
 		this.parent = parent;
 	}
 
-	public void openSlot(int slotIndex, int slotX, int slotY) {
-		List<Map.Entry<Ingredients, Integer>> entries = new ArrayList<>(MachineState.getMachineSpeeds().entrySet());
-		if (slotIndex < 0 || slotIndex >= entries.size()) {
-			return;
-		}
+	public void openSlot(int slotIndex, int slotX, int slotY, Ingredients machine, int currentSpeed) {
 		this.activeSlot = slotIndex;
 		isOpen = true;
 		this.panelX = slotX - 5;
 		this.panelY = slotY - 5;
-		this.machine = entries.get(slotIndex).getKey();
-		int currentSpeed = entries.get(slotIndex).getValue();
+		this.machine = machine;
 		this.speedInputField = new GuiTextField(0, parent.mc.fontRenderer, this.panelX + 25, this.panelY + 4, PANEL_W - 29, PANEL_H - 8);
 		this.speedInputField.setText(Integer.toString(currentSpeed));
 		this.speedInputField.setCursorPositionEnd();
@@ -50,6 +45,7 @@ public class SpeedEditHelper {
 	public void close() {
 		this.activeSlot = -1;
 		isOpen = false;
+		if (this.speedInputField != null) this.speedInputField.setFocused(false);
 	}
 	public int getActiveSlot() {
 		return activeSlot;
@@ -94,7 +90,7 @@ public class SpeedEditHelper {
 			}
 			return true;
 		}
-		return this.speedInputField.mouseClicked(mouseX, mouseY, mouseButton);
+		return false;
 	}
 
 	public boolean keyTyped(char typedChar, int keyCode) {

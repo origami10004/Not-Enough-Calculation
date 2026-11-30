@@ -422,6 +422,7 @@ public class GuiRecipeEditor extends GuiCommon {
 				if (!RecipeState.getInput(inputSlot).isEmpty()) {
 					int slotScreenX = this.gx + 12 + (inputSlot % SLOTS_PER_ROW) * SLOT_SIZE;
 					int slotScreenY = this.inputGrid + (inputSlot / SLOTS_PER_ROW - this.inputScrollRow) * SLOT_SIZE;
+					this.draggingInputScroll = false;
 					this.editOverlay.openInputSlot(inputSlot, slotScreenX, slotScreenY);
 				}
 			}
@@ -456,6 +457,7 @@ public class GuiRecipeEditor extends GuiCommon {
 				if (!RecipeState.getOutput(outputSlot).isEmpty()) {
 					int slotScreenX = this.gx + 12 + (outputSlot % SLOTS_PER_ROW) * SLOT_SIZE;
 					int slotScreenY = this.outputGrid + (outputSlot / SLOTS_PER_ROW - this.outputScrollRow) * SLOT_SIZE;
+					this.draggingOutputScroll = false;
 					this.editOverlay.openOutputSlot(outputSlot, slotScreenX, slotScreenY);
 				}
 			}
