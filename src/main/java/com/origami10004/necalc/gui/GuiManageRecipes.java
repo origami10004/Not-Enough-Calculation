@@ -3,8 +3,11 @@ package com.origami10004.necalc.gui;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.util.text.TextFormatting;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import org.lwjgl.input.Mouse;
 
 import com.origami10004.necalc.data.RecipeEntry;
@@ -22,6 +25,8 @@ public class GuiManageRecipes extends GuiCommon{
 	private static final int SLOT_SIZE = 18;
 	private static final int ROWS = 8;
 	private static final int COLS = 9;
+	private static final int TOOLTIP_INGREDIENT_LIMIT = 4;
+	private static final int TOOLTIP_MAX_WIDTH = 260;
 
 	@Override
 	protected int getActiveTab() {
@@ -89,7 +94,7 @@ public class GuiManageRecipes extends GuiCommon{
 		if (recipe != -1) {
 			RecipeEntry entry = RecipeState.getRecipe(recipe);
 			if (entry != RecipeEntry.EMPTY) {
-				drawHoveringText(entry.getOutputs().get(0).getTooltip(this.mc), mouseX, mouseY);
+				drawHoveringText(buildRecipeTooltip(entry), mouseX, mouseY);
 			}
 		}
 	}
@@ -182,6 +187,42 @@ public class GuiManageRecipes extends GuiCommon{
 
 
 	// Helper functions
+	private List<String> buildRecipeTooltip(RecipeEntry recipe) {
+		List<String> tooltip = new ArrayList<>();
+		appendIngredientTooltip(tooltip, I18n.format("necalc.gui.recipe.input"),
+				TextFormatting.BLUE, recipe.getInputs());
+		tooltip.add("");
+		appendIngredientTooltip(tooltip, I18n.format("necalc.gui.recipe.output"),
+				TextFormatting.GOLD, recipe.getOutputs());
+		return tooltip;
+	}
+
+	private void appendIngredientTooltip(List<String> tooltip, String heading,
+			TextFormatting colour, List<Ingredients> ingredients) {
+		tooltip.add(colour + heading);
+		if (ingredients.isEmpty()) {
+			tooltip.add(TextFormatting.GRAY + I18n.format("necalc.gui.recipe_tooltip.none"));
+			return;
+		}
+
+		int maxWidth = Math.max(1, Math.min(TOOLTIP_MAX_WIDTH, this.width - 24));
+		int limit = Math.min(ingredients.size(), TOOLTIP_INGREDIENT_LIMIT);
+		for (int i = 0; i < limit; i++) {
+			Ingredients ingredient = ingredients.get(i);
+			String line = TextFormatting.GRAY + ingredient.formatValue() + " x "
+					+ TextFormatting.WHITE + ingredient.getDisplayName();
+			if (this.fontRenderer.getStringWidth(line) > maxWidth) {
+				line = this.fontRenderer.trimStringToWidth(line,
+						Math.max(0, maxWidth - this.fontRenderer.getStringWidth("..."))) + "...";
+			}
+			tooltip.add(line);
+		}
+		if (ingredients.size() > limit) {
+			tooltip.add(TextFormatting.GRAY + I18n.format("necalc.gui.recipe_tooltip.more",
+					ingredients.size() - limit));
+		}
+	}
+
 	private void onTabClicked(int tabIndex) {
 		switch (tabIndex) {
 			case 0:

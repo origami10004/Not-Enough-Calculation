@@ -50,6 +50,8 @@ necalc.gui.recipe_help=You can shift + scroll on inputs and outputs to increment
 
 # recipe manager gui
 necalc.gui.recipe_manager=Encoded Recipes
+necalc.gui.recipe_tooltip.none=None
+necalc.gui.recipe_tooltip.more=... and %d more
 
 # Machine manager gui
 necalc.gui.machine_manager=Machine manager

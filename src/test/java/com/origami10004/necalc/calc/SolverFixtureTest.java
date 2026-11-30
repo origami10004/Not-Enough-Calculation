@@ -151,8 +151,8 @@ public class SolverFixtureTest {
         }
 
         @Override public void render(com.origami10004.necalc.gui.GuiCommon parent, int x, int y) { }
-        @Override public String getDisplayName() { return identity; }
-        @Override public List<String> getTooltip(net.minecraft.client.Minecraft mc) { return Collections.emptyList(); }
+        @Override protected String buildDisplayName() { return identity; }
+        @Override protected List<String> buildTooltip(net.minecraft.client.Minecraft mc) { return Collections.emptyList(); }
         @Override public String formatValue(double value) { return Double.toString(value); }
         @Override public String serialize() { return serialized; }
         @Override public Ingredients copy() { return new FixtureIngredient(serialized); }

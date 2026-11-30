@@ -50,6 +50,8 @@ necalc.gui.recipe_help=按住 Shift 滚动滚轮来增减输入和输出的数�
 
 # recipe manager gui
 necalc.gui.recipe_manager=已编码配方
+necalc.gui.recipe_tooltip.none=无
+necalc.gui.recipe_tooltip.more=...还有 %d 项
 
 # Machine manager gui
 necalc.gui.machine_manager=机器管理器
