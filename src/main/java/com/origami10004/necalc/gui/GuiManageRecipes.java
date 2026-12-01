@@ -2,9 +2,11 @@ package com.origami10004.necalc.gui;
 
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextFormatting;
 
+import java.awt.Rectangle;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +29,9 @@ public class GuiManageRecipes extends GuiCommon{
 	private static final int COLS = 9;
 	private static final int TOOLTIP_INGREDIENT_LIMIT = 4;
 	private static final int TOOLTIP_MAX_WIDTH = 260;
+	private static final int SEARCH_BOX_WIDTH = 100;
+	private static final int SEARCH_BOX_HEIGHT = 97;
+	private static final int SEARCH_FIELD_HEIGHT = 14;
 
 	@Override
 	protected int getActiveTab() {
@@ -39,6 +44,10 @@ public class GuiManageRecipes extends GuiCommon{
 	private int scrollRow = 0;
 	private float scrollPercent = 0.0f;
 	private boolean draggingScroll = false;
+	private boolean isSearching = false;
+	private GuiTextField searchInputField;
+	private GuiTextField searchMachineField;
+	private GuiTextField searchOutputField;
 
 	public GuiManageRecipes(InventoryPlayer playerInv) {
 		super(new NecalcContainer(playerInv, false, 0, 0));
@@ -53,6 +62,27 @@ public class GuiManageRecipes extends GuiCommon{
 		super.initGui();
 		this.gx = guiLeft;
 		this.gy = guiTop;
+		if (this.searchInputField == null) {
+			this.searchInputField = new GuiTextField(0, this.fontRenderer, this.gx + GUI_WIDTH + 8, this.gy + TAB_H + 17, SEARCH_BOX_WIDTH - 16, SEARCH_FIELD_HEIGHT);
+			this.searchInputField.setFocused(false);
+		} else {
+			this.searchInputField.x = this.gx + GUI_WIDTH + 8;
+			this.searchInputField.y = this.gy + TAB_H + 17;
+		}
+		if (this.searchMachineField == null) {
+			this.searchMachineField = new GuiTextField(1, this.fontRenderer, this.gx + GUI_WIDTH + 8, this.gy + TAB_H + 47, SEARCH_BOX_WIDTH - 16, SEARCH_FIELD_HEIGHT);
+			this.searchMachineField.setFocused(false);
+		} else {
+			this.searchMachineField.x = this.gx + GUI_WIDTH + 8;
+			this.searchMachineField.y = this.gy + TAB_H + 47;
+		}
+		if (this.searchOutputField == null) {
+			this.searchOutputField = new GuiTextField(2, this.fontRenderer, this.gx + GUI_WIDTH + 8, this.gy + TAB_H + 77, SEARCH_BOX_WIDTH - 16, SEARCH_FIELD_HEIGHT);
+			this.searchOutputField.setFocused(false);
+		} else {
+			this.searchOutputField.x = this.gx + GUI_WIDTH + 8;
+			this.searchOutputField.y = this.gy + TAB_H + 77;
+		}
 	}
 
 	@Override
@@ -75,7 +105,7 @@ public class GuiManageRecipes extends GuiCommon{
 				int slotY = curY + row * SLOT_SIZE;
 				drawItemSlot(slotX, slotY);
 
-				RecipeEntry recipe = RecipeState.getRecipe(index);
+				RecipeEntry recipe = getFilteredRecipe(index);
 				if (recipe != RecipeEntry.EMPTY) {
 					Ingredients output = recipe.getOutputs().get(0);
 					output.render(this, slotX + 1, slotY + 1);
@@ -83,6 +113,35 @@ public class GuiManageRecipes extends GuiCommon{
 			}
 		}
 		drawRecipeScrollBar();
+
+		if (this.isSearching) {
+			drawRectPanel(this.gx + GUI_WIDTH, this.gy + TAB_H, SEARCH_BOX_WIDTH, SEARCH_BOX_HEIGHT);
+			int searchX = this.gx + GUI_WIDTH;
+			int searchY = this.gy + TAB_H;
+			
+			this.fontRenderer.drawString(I18n.format("necalc.gui.recipe.input"), searchX + 8, searchY + 6, 0xFF000000);
+			searchY += 17;
+
+			this.searchInputField.x = searchX + 8;
+			this.searchInputField.y = searchY;
+			this.searchInputField.drawTextBox();
+			searchY += 19;
+
+			this.fontRenderer.drawString(I18n.format("necalc.gui.recipe.machine"), searchX + 8, searchY, 0xFF000000);
+			searchY += 11;
+
+			this.searchMachineField.x = searchX + 8;
+			this.searchMachineField.y = searchY;
+			this.searchMachineField.drawTextBox();
+			searchY += 19;
+
+			this.fontRenderer.drawString(I18n.format("necalc.gui.recipe.output"), searchX + 8, searchY, 0xFF000000);
+			searchY += 11;
+
+			this.searchOutputField.x = searchX + 8;
+			this.searchOutputField.y = searchY;
+			this.searchOutputField.drawTextBox();
+		}
 	}
 
 	@Override
@@ -92,10 +151,14 @@ public class GuiManageRecipes extends GuiCommon{
 
 		int recipe = getRecipeAt(mouseX, mouseY);
 		if (recipe != -1) {
-			RecipeEntry entry = RecipeState.getRecipe(recipe);
+			RecipeEntry entry = getFilteredRecipe(recipe);
 			if (entry != RecipeEntry.EMPTY) {
 				drawHoveringText(buildRecipeTooltip(entry), mouseX, mouseY);
 			}
+		}
+		
+		if (mouseX >= this.gx + 175 && mouseX < this.gx + 187 && mouseY >= this.gy + TAB_H + 4 && mouseY < this.gy + TAB_H + 16) {
+			drawHoveringText(I18n.format("necalc.gui.search"), mouseX, mouseY);
 		}
 	}
 
@@ -103,6 +166,16 @@ public class GuiManageRecipes extends GuiCommon{
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		super.drawScreen(mouseX, mouseY, partialTicks);
 		this.renderHoveredToolTip(mouseX, mouseY);
+	}
+
+	@Override 
+	public void updateScreen() {
+		super.updateScreen();
+		if (this.isSearching) {
+			this.searchInputField.updateCursorCounter();
+			this.searchMachineField.updateCursorCounter();
+			this.searchOutputField.updateCursorCounter();
+		}
 	}
 
 	@Override
@@ -117,9 +190,9 @@ public class GuiManageRecipes extends GuiCommon{
 
 		int recipe = getRecipeAt(mouseX, mouseY);
 		if (recipe != -1) {
-			RecipeEntry entry = RecipeState.getRecipe(recipe);
+			RecipeEntry entry = getFilteredRecipe(recipe);
 			if (entry != RecipeEntry.EMPTY) {
-				RecipeState.stageRecipe(recipe);
+				RecipeState.stageRecipe(entry);
 				mc.displayGuiScreen(new GuiRecipeEditor(this.playerInv, this, false));
 			}
 		}
@@ -128,11 +201,40 @@ public class GuiManageRecipes extends GuiCommon{
 			if (mouseButton == 0) {
 				this.draggingScroll = true;
 				this.scrollPercent = updateScroll(mouseY, this.gy + TAB_H + 17, 144);
-				int scrollRows = Math.max(0, RecipeState.getRecipeRows() - ROWS);
+				int scrollRows = getFilteredScrollRows();
 				this.scrollRow = (int) (this.scrollPercent * scrollRows);
 			}
 			return;
 		}
+
+		if (mouseX >= this.gx + 175 && mouseX < this.gx + 187 && mouseY >= this.gy + TAB_H + 4 && mouseY < this.gy + TAB_H + 161) {
+			this.isSearching = !this.isSearching;
+		}
+
+		if (this.isSearching) {
+			this.searchInputField.mouseClicked(mouseX, mouseY, mouseButton);
+			this.searchMachineField.mouseClicked(mouseX, mouseY, mouseButton);
+			this.searchOutputField.mouseClicked(mouseX, mouseY, mouseButton);
+			if (this.searchInputField.isFocused()) {
+				if (mouseButton == 1) {
+					this.searchInputField.setText("");
+				}
+				return;
+			}
+			if (this.searchMachineField.isFocused()) {
+				if (mouseButton == 1) {
+					this.searchMachineField.setText("");
+				}
+				return;
+			}
+			if (this.searchOutputField.isFocused()) {
+				if (mouseButton == 1) {
+					this.searchOutputField.setText("");
+				}
+				return;
+			}
+		}
+
 		super.mouseClicked(mouseX, mouseY, mouseButton);
 	}
 
@@ -140,7 +242,7 @@ public class GuiManageRecipes extends GuiCommon{
 	public void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
 		if (this.draggingScroll) {
 			this.scrollPercent = updateScroll(mouseY, this.gy + TAB_H + 17, 144);
-			int scrollRows = Math.max(0, RecipeState.getRecipeRows() - ROWS);
+			int scrollRows = getFilteredScrollRows();
 			this.scrollRow = (int) (this.scrollPercent * scrollRows);
 			return;
 		}
@@ -157,7 +259,7 @@ public class GuiManageRecipes extends GuiCommon{
 	public void handleMouseInput() throws IOException {
 		int scroll = Mouse.getEventDWheel();
 		if (scroll != 0) {
-			int scrollRows = Math.max(0, RecipeState.getRecipeRows() - ROWS);
+			int scrollRows = getFilteredScrollRows();
 			if (scrollRows <= 0) return;
 			if (scroll > 0) {
 				this.scrollRow = Math.max(0, this.scrollRow - 1);
@@ -171,22 +273,52 @@ public class GuiManageRecipes extends GuiCommon{
 	}
 
 	private void drawRecipeScrollBar() {
-		int totalRows = RecipeState.getRecipeRows();
+		int scrollRows = getFilteredScrollRows();
 
 		int sbX = this.gx + 175;
 		int sbY = this.gy + TAB_H + 18;
 		int width = 12;
 		int height = 142;
-		if (totalRows <= ROWS) {
+		if (scrollRows == 0) {
 			this.scrollPercent = 0.0f;
 			this.scrollRow = 0;
 		}
 
-		drawScrollbar(sbX, sbY, width, height, this.scrollPercent, totalRows > ROWS);
+		drawScrollbar(sbX, sbY, width, height, this.scrollPercent, scrollRows > 0);
+	}
+
+	@Override 
+	public void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (this.isSearching) {
+			if (this.searchInputField.isFocused()) {
+				this.searchInputField.textboxKeyTyped(typedChar, keyCode);
+				return;
+			}
+			if (this.searchMachineField.isFocused()) {
+				this.searchMachineField.textboxKeyTyped(typedChar, keyCode);
+				return;
+			}
+			if (this.searchOutputField.isFocused()) {
+				this.searchOutputField.textboxKeyTyped(typedChar, keyCode);
+				return;
+			}
+		}
+		super.keyTyped(typedChar, keyCode);
 	}
 
 
 	// Helper functions
+	private RecipeEntry getFilteredRecipe(int index) {
+		return RecipeState.getFilteredRecipe(index, this.searchInputField.getText(),
+				this.searchMachineField.getText(), this.searchOutputField.getText());
+	}
+
+	private int getFilteredScrollRows() {
+		int count = RecipeState.getFilteredRecipeCount(this.searchInputField.getText(),
+				this.searchMachineField.getText(), this.searchOutputField.getText());
+		return Math.max(0, (count + COLS - 1) / COLS - ROWS);
+	}
+
 	private List<String> buildRecipeTooltip(RecipeEntry recipe) {
 		List<String> tooltip = new ArrayList<>();
 		appendIngredientTooltip(tooltip, I18n.format("necalc.gui.recipe.input"),
@@ -257,11 +389,21 @@ public class GuiManageRecipes extends GuiCommon{
 	public Ingredients getHoveredStack(int mouseX, int mouseY) {
 		int recipe = getRecipeAt(mouseX, mouseY);
 		if (recipe != -1) {
-			RecipeEntry entry = RecipeState.getRecipe(recipe);
+			RecipeEntry entry = getFilteredRecipe(recipe);
 			if (entry != RecipeEntry.EMPTY) {
 				return entry.getOutputs().get(0);
 			}
 		}
 		return Ingredients.EMPTY;
+	}
+
+	@Override
+	public List<Rectangle> getExtraGuiArea() {
+		if (this.isSearching) {
+			List<Rectangle> res = new ArrayList<>();
+			res.add(new Rectangle(this.gx + GUI_WIDTH, this.gy + TAB_H, SEARCH_BOX_WIDTH, SEARCH_BOX_HEIGHT));
+			return res;
+		}
+		return null;
 	}
 }

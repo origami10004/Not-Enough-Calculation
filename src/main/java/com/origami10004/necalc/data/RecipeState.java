@@ -2,6 +2,8 @@ package com.origami10004.necalc.data;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Predicate;
 
 import com.origami10004.necalc.data.ingredient.Ingredients;
 
@@ -29,6 +31,10 @@ public class RecipeState {
 		}
 		RecipeState.stagedRecipe = recipes.get(index).copy();
 		RecipeState.stagedId = index;
+	}
+
+	public static void stageRecipe(RecipeEntry recipe) {
+		stageRecipe(recipes.indexOf(recipe));
 	}
 
 	public static Ingredients getInput(int index) {
@@ -107,6 +113,27 @@ public class RecipeState {
 			return RecipeEntry.EMPTY;
 		}
 		return recipes.get(index);
+	}
+
+	public static RecipeEntry getFilteredRecipe(int index, String input, String machine, String output) {
+		if (index < 0) return RecipeEntry.EMPTY;
+		return recipes.stream().filter(recipeFilter(input, machine, output))
+				.skip(index).findFirst().orElse(RecipeEntry.EMPTY);
+	}
+
+	public static int getFilteredRecipeCount(String input, String machine, String output) {
+		return (int) recipes.stream().filter(recipeFilter(input, machine, output)).count();
+	}
+
+	private static Predicate<RecipeEntry> recipeFilter(String input, String machine, String output) {
+		String inputSearch = input.trim().toLowerCase(Locale.ROOT);
+		String machineSearch = machine.trim().toLowerCase(Locale.ROOT);
+		String outputSearch = output.trim().toLowerCase(Locale.ROOT);
+		return recipe -> (inputSearch.isEmpty() || recipe.getInputs().stream()
+				.anyMatch(ingredient -> ingredient.getSearchableText().contains(inputSearch)))
+				&& (machineSearch.isEmpty() || recipe.getMachine().getSearchableText().contains(machineSearch))
+				&& (outputSearch.isEmpty() || recipe.getOutputs().stream()
+						.anyMatch(ingredient -> ingredient.getSearchableText().contains(outputSearch)));
 	}
 
 	public static List<RecipeEntry> getRecipes() {

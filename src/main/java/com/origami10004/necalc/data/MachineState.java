@@ -72,6 +72,6 @@ public class MachineState {
 	}
 
 	public static int getMachineRows() {
-		return machineSpeed.size() / 8 + 1;
+		return (machineSpeed.size() + 8) / 9;
 	}
 }
