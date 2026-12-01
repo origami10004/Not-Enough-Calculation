@@ -128,7 +128,8 @@ public class RateEditHelper {
 
 		if (Character.isDigit(typedChar) || keyCode == Keyboard.KEY_BACK || keyCode == Keyboard.KEY_DELETE || keyCode == Keyboard.KEY_LEFT || keyCode == Keyboard.KEY_RIGHT) {
 			this.rateInputField.textboxKeyTyped(typedChar, keyCode);
-		} else if (typedChar == '.' && !this.rateInputField.getText().contains(".")) {
+		} else if (typedChar == '.' && (!this.rateInputField.getText().contains(".")
+				|| this.rateInputField.getSelectedText().contains("."))) {
 			this.rateInputField.textboxKeyTyped(typedChar, keyCode);
 		} else if (ctrlA) {
 			this.rateInputField.setCursorPositionZero();
@@ -142,7 +143,8 @@ public class RateEditHelper {
 			String clipboardText = GuiScreen.getClipboardString();
 			if (clipboardText != null && !clipboardText.isEmpty()) {
 				String sanitised = clipboardText.replaceAll("[^0-9.]", "");
-				if (this.rateInputField.getText().contains(".")) {
+				if (this.rateInputField.getText().contains(".")
+						&& !this.rateInputField.getSelectedText().contains(".")) {
 					sanitised = sanitised.replaceAll("\\.", "");
 				} else if (sanitised.indexOf(".") != sanitised.lastIndexOf(".")) {
 					int first = sanitised.indexOf(".");
