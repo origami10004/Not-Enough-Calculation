@@ -46,6 +46,35 @@ public class SolverFixtureTest {
         }
     }
 
+    @Test
+    public void solvesAllureOfTheVoidWithoutScaledFallbackInputs() {
+        Fixture fixture = Fixture.load("solver/allure_void");
+        Solver.Result result = Solver.solve(fixture.targets, fixture.recipes, fixture.machineSpeeds);
+        Ingredients allure = Fixture.ingredient("fluid:allure_of_the_void|1");
+        Ingredients echo = Fixture.ingredient("fluid:echo_of_the_seven_undead_lords|1");
+        Ingredients glimmer = Fixture.ingredient("fluid:glimmer_of_the_dying_constellation|1");
+        Ingredients focus = Fixture.ingredient("fluid:void_given_focus|1");
+        Ingredients protodermis = Fixture.ingredient("fluid:inquiring_protodermis|1");
+
+        for (Ingredients ingredient : new Ingredients[]{echo, glimmer, focus, protodermis}) {
+            Solver.IngEntry input = result.inputRates.get(ingredient);
+            System.out.println(ingredient.serialize() + " input/min=" + (input == null ? 0 : input.rate));
+        }
+
+        ProductionStep allureStep = result.steps.stream()
+                .filter(step -> allure.equals(step.getPrimaryOutput())).findFirst().get();
+        assertEquals(0.125, allureStep.getMachineCount(), 1e-9);
+        assertEquals(240000.0, result.outputRates.get(allure).rate, 1e-5);
+        assertEquals(30000.0, result.inputRates.get(focus).rate, 1e-5);
+        assertEquals(30000.0, result.inputRates.get(protodermis).rate, 1e-5);
+        assertEquals(400000.0, result.inputRates.get(glimmer).rate, 1e-5);
+        assertFalse("Echo should be produced by its registered recipe", result.inputRates.containsKey(echo));
+        ProductionStep echoStep = result.steps.stream()
+                .filter(step -> echo.equals(step.getPrimaryOutput())).findFirst().get();
+        assertEquals(240000.0, echoStep.getPrimaryOutputRate(), 1e-5);
+        assertEquals(1.0 / 48.0, echoStep.getMachineCount(), 1e-9);
+    }
+
     private static class Fixture {
         final List<Ingredients> targets;
         final List<RecipeEntry> recipes;

@@ -175,11 +175,11 @@ public class Solver {
 		// coefficients from having unnecessarily different magnitudes.
 		for (int i = 0; i < m; i++) {
 			double rowScale = 0.0;
-			for (int j = 0; j <= n; j++) {
+			for (int j = 0; j < matrix[i].length; j++) {
 				rowScale = Math.max(rowScale, Math.abs(matrix[i][j]));
 			}
 			if (rowScale == 0.0) continue;
-			for (int j = 0; j <= n; j++) {
+			for (int j = 0; j < matrix[i].length; j++) {
 				matrix[i][j] /= rowScale;
 			}
 			rates[i] /= rowScale;
