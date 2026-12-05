@@ -199,7 +199,7 @@ public class Solver {
 		for (int i = 0; i < m; i++) {
 			constraints.add(new LinearConstraint(matrix[i], Relationship.GEQ, rates[i]));
 		}
-		SimplexSolver solver = new SimplexSolver();
+		SimplexSolver solver = new SimplexSolver(EPSILON);
 		try {
 			PointValuePair solution = solver.optimize(
 					objectiveFunction,
