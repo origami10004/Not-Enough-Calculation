@@ -300,6 +300,11 @@ public abstract class GuiCommon extends GuiContainer {
 
 	public GuiCommon reopen(InventoryPlayer inv) {
 		this.playerInv = inv;
+		NecalcContainer container = ((NecalcContainer) this.inventorySlots).recreate(inv);
+		container.setGui(this);
+		this.inventorySlots = container;
+		this.dragSplittingSlots.clear();
+		this.dragSplitting = false;
 		return this;
 	}
 }

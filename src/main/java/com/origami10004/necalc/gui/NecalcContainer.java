@@ -8,8 +8,14 @@ import net.minecraft.item.ItemStack;
 
 public class NecalcContainer extends Container{
 	private GuiCommon gui;
+	private final boolean includeInventory;
+	private final int invX;
+	private final int invY;
 
 	public NecalcContainer(InventoryPlayer playerInv, boolean includeInventory, int invX, int invY) {
+		this.includeInventory = includeInventory;
+		this.invX = invX;
+		this.invY = invY;
 		if (!includeInventory) return;
 		// Register 9 dummy slots that should not be shown in the GUI (InventoryPlayer indices 0..8)
 		for (int col = 0; col < 9; col++) {
@@ -43,6 +49,10 @@ public class NecalcContainer extends Container{
 
 	public GuiCommon getGui() {
 		return gui;
+	}
+
+	NecalcContainer recreate(InventoryPlayer playerInv) {
+		return new NecalcContainer(playerInv, includeInventory, invX, invY);
 	}
 
 	@Override
