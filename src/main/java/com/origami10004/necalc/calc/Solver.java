@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import org.hipparchus.optim.PointValuePair;
 import org.hipparchus.optim.linear.*;
 import org.hipparchus.optim.nonlinear.scalar.GoalType;
@@ -30,7 +32,7 @@ public class Solver {
 	private static HashMap<Integer, Integer> recipeToId;
 	private static ArrayList<Ingredients> idToItem;
 	private static ArrayList<Integer> idToRecipe;
-	private static List<Ingredients> inputItems;
+	private static Set<Ingredients> inputItems;
 
 	private static HashMap<Ingredients, ArrayList<Integer>> itemToRecipe;
 
@@ -54,13 +56,22 @@ public class Solver {
 		recipeToId = new HashMap<>();
 		idToItem = new ArrayList<>();
 		idToRecipe = new ArrayList<>();
-		inputItems = new ArrayList<>();
+		inputItems = new LinkedHashSet<>();
 
 		itemToRecipe = new HashMap<>();
  		for (int i = 0; i < recipes.size(); i++) {
-			List<Ingredients> outputs = recipes.get(i).getOutputs();
-			for (Ingredients output : outputs) {
-				itemToRecipe.computeIfAbsent(output.copy(), k -> new ArrayList<>()).add(i);
+			RecipeEntry recipe = recipes.get(i);
+			Map<Ingredients, Double> netOutputs = new LinkedHashMap<>();
+			for (Ingredients output : recipe.getOutputs()) {
+				netOutputs.merge(output.copy(), output.getValue(), Double::sum);
+			}
+			for (Ingredients input : recipe.getInputs()) {
+				netOutputs.merge(input.copy(), -input.getValue(), Double::sum);
+			}
+			for (Map.Entry<Ingredients, Double> output : netOutputs.entrySet()) {
+				if (output.getValue() > 0.0) {
+					itemToRecipe.computeIfAbsent(output.getKey(), k -> new ArrayList<>()).add(i);
+				}
 			}
 		}
 
@@ -232,6 +243,10 @@ public class Solver {
 
 				for (Ingredients output : recipe.getOutputs()) {
 					double outputRate = ((double) output.getValue()) * recipePerMinute;
+					if (inputItems.contains(output)) {
+						res.inputRates.put(output, new IngEntry(res.inputRates.getOrDefault(output, new IngEntry(0.0)).rate - outputRate));
+						continue;
+					}
 					IngEntry current = res.outputRates.get(output);
 					double netRate = (current == null ? 0.0 : current.rate) + outputRate;
 					res.outputRates.putIfAbsent(output, new IngEntry(0.0));
@@ -240,11 +255,11 @@ public class Solver {
 
 				for (Ingredients input : recipe.getInputs()) {
 					double inputRate = ((double) input.getValue()) * recipePerMinute;
-					res.outputRates.putIfAbsent(input, new IngEntry(0.0));
-					res.outputRates.get(input).rate -= inputRate;
-
 					if (inputItems.contains(input)) {
 						res.inputRates.put(input, new IngEntry(res.inputRates.getOrDefault(input, new IngEntry(0.0)).rate + inputRate));
+					} else {
+						res.outputRates.putIfAbsent(input, new IngEntry(0.0));
+						res.outputRates.get(input).rate -= inputRate;
 					}
 				}
 			}
@@ -258,6 +273,7 @@ public class Solver {
 			}
 
 			res.outputRates.entrySet().removeIf(entry -> entry.getValue().rate <= EPSILON);
+			res.inputRates.entrySet().removeIf(entry -> entry.getValue().rate <= EPSILON);
 
 		} catch (Exception e) {
 			if (Necalc.logger != null) {
